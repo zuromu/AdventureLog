@@ -482,14 +482,18 @@ function itineraryEvent(
 	if (type === 'transportation' && (obj as Transportation).date) return null;
 
 	// Stays and journeys are day-long; a planned time belongs to stops, notes and checklists.
-	const timed =
-		Boolean(item.start_time && item.start_datetime) &&
-		type !== 'lodging' &&
-		type !== 'transportation';
+	// start_datetime/end_datetime come from the linked record (a visit, stay or journey date),
+	// not from the placement, so a stop with a time has only start_time: put it on the
+	// placement's own day.
+	const timed = Boolean(item.start_time) && type !== 'lodging' && type !== 'transportation';
 	const timezone = item.timezone || collection.timezone;
+	const timedStart = timed ? (item.start_datetime ?? `${range.start}T${item.start_time}`) : null;
+	const timedEnd = timed
+		? (item.end_datetime ?? (item.end_time ? `${range.start}T${item.end_time}` : timedStart))
+		: null;
 	const times = buildEventTimes({
-		start: timed ? item.start_datetime : range.start,
-		end: timed ? item.end_datetime || item.start_datetime : range.end,
+		start: timed ? timedStart : range.start,
+		end: timed ? timedEnd : range.end,
 		timezone: timed ? timezone : null,
 		mode,
 		allDay: !timed,

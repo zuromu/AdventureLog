@@ -93,14 +93,13 @@ describe('buildCollectionCalendarEvents: itinerary (#1260)', () => {
 	});
 
 	it('uses the planned time when the stop has one', () => {
+		// The API sends no start_datetime for a location, only the placement's times.
 		const events = build(
 			trip([
 				placement('p1', 'location', 'loc-temple', '2026-11-11', {
 					start_time: '09:00:00',
 					end_time: '11:30:00',
-					timezone: 'Asia/Tokyo',
-					start_datetime: '2026-11-11T09:00:00+09:00',
-					end_datetime: '2026-11-11T11:30:00+09:00'
+					timezone: 'Asia/Tokyo'
 				})
 			])
 		);
@@ -108,6 +107,25 @@ describe('buildCollectionCalendarEvents: itinerary (#1260)', () => {
 		expect(stop.extendedProps.isAllDay).toBe(false);
 		expect(stop.start).toBe('2026-11-11T09:00:00.000+09:00');
 		expect(stop.end).toBe('2026-11-11T11:30:00.000+09:00');
+	});
+
+	it('uses the planned time for a note and a checklist on their day', () => {
+		const events = build(
+			trip([
+				placement('p3', 'note', 'note-1', '2026-11-10', { start_time: '08:15:00' }),
+				placement('p4', 'checklist', 'list-1', '2026-11-14', {
+					start_time: '18:00:00',
+					end_time: '18:30:00'
+				})
+			])
+		);
+		const note = events.find((event) => event.id === 'note-p3')!;
+		expect(note.extendedProps.isAllDay).toBe(false);
+		expect(note.start).toBe('2026-11-10T08:15:00.000+09:00');
+		expect(note.end).toBe('2026-11-10T08:15:00.000+09:00');
+		const checklist = events.find((event) => event.id === 'checklist-p4')!;
+		expect(checklist.start).toBe('2026-11-14T18:00:00.000+09:00');
+		expect(checklist.end).toBe('2026-11-14T18:30:00.000+09:00');
 	});
 
 	it('does not repeat a stop that already has a visit on that day', () => {
