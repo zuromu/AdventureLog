@@ -250,18 +250,28 @@ SESSION_COOKIE_NAME = 'sessionid'
 SESSION_COOKIE_SECURE = FRONTEND_URL.startswith('https')
 CSRF_COOKIE_SECURE = FRONTEND_URL.startswith('https')
 
-# Dynamically determine cookie domain to support subdomains while avoiding IPs
-hostname = urlparse(FRONTEND_URL).hostname
-is_ip_address = hostname.replace('.', '').isdigit()
-is_single_label = '.' not in hostname  # single-label hostnames (e.g., "localhost")
+def _cookie_domains(frontend_url, session_cookie_domain=None, csrf_cookie_domain=None):
+    hostname = urlparse(frontend_url).hostname
+    is_ip_address = hostname.replace('.', '').isdigit()
+    is_single_label = '.' not in hostname  # single-label hostnames (e.g., "localhost")
 
-if is_ip_address or is_single_label:
-    SESSION_COOKIE_DOMAIN = None
-    CSRF_COOKIE_DOMAIN = None
-else:
-    cookie_domain = get_sld(hostname)
-    SESSION_COOKIE_DOMAIN = f".{cookie_domain}" if cookie_domain else hostname
-    CSRF_COOKIE_DOMAIN = SESSION_COOKIE_DOMAIN
+    if is_ip_address or is_single_label:
+        default_domain = None
+    else:
+        sld = get_sld(hostname)
+        default_domain = f".{sld}" if sld else hostname
+
+    session_domain = default_domain if session_cookie_domain is None else (session_cookie_domain or None)
+    csrf_domain = session_domain if csrf_cookie_domain is None else (csrf_cookie_domain or None)
+    return session_domain, csrf_domain
+
+
+# Dynamically determine cookie domain to support subdomains while avoiding IPs
+SESSION_COOKIE_DOMAIN, CSRF_COOKIE_DOMAIN = _cookie_domains(
+    FRONTEND_URL,
+    getenv('SESSION_COOKIE_DOMAIN'),
+    getenv('CSRF_COOKIE_DOMAIN'),
+)
 
 
 # ---------------------------------------------------------------------------
