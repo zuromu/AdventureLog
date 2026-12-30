@@ -58,7 +58,7 @@ class EndurainServicesTest(TestCase):
         headers = mobile_headers()
         self.assertEqual(headers['User-Agent'], ENDURAIN_USER_AGENT)
         self.assertIn('AdventureLog Integration', headers['User-Agent'])
-        self.assertEqual(headers['X-Client-Type'], 'mobile')
+        self.assertEqual(headers['X-Client-Type'], 'web')
 
         authed = mobile_headers('token-value')
         self.assertEqual(authed['Authorization'], 'Bearer token-value')

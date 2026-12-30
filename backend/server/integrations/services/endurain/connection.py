@@ -8,7 +8,7 @@ from integrations.services import server_urls
 ENDURAIN_API_PREFIX = '/api/v1'
 
 
-ENDURAIN_CLIENT_TYPE = 'mobile'
+ENDURAIN_CLIENT_TYPE = 'web'
 
 
 # CFNetwork suffix lets Endurain's ua-parser treat this as the client name
